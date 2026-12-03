@@ -20,7 +20,7 @@ export async function POST(req) {
   }
 
   try {
-    await rpc('save_site', { p_settings: cleaned.settings, p_products: cleaned.products });
+    await rpc('save_site', { p_settings: cleaned.settings, p_products: cleaned.products }, { withToken: true });
   } catch (e) {
     console.error(e);
     return json({ error: 'database error' }, 502);

@@ -6,7 +6,7 @@ import { json, sameOrigin, passwordConfigured, passwordMatches, sessionCookie, c
 export async function POST(req) {
   if (!sameOrigin(req)) return json({ error: 'forbidden' }, 403);
   if (!configured() || !passwordConfigured()) {
-    console.error('ADMIN_PASSWORD (min 8 chars), SUPABASE_URL or SUPABASE_SECRET_KEY is missing');
+    console.error('ADMIN_PASSWORD (min 8 chars), SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY or SERVER_TOKEN is missing');
     return json({ error: 'not_configured' }, 503);
   }
 
@@ -19,9 +19,9 @@ export async function POST(req) {
 
   const ip = clientIpHash(req);
   try {
-    if (await rpc('login_blocked', { p_ip_hash: ip })) return json({ error: 'too_many' }, 429);
+    if (await rpc('login_blocked', { p_ip_hash: ip }, { withToken: true })) return json({ error: 'too_many' }, 429);
     const ok = passwordMatches(body && body.password);
-    await rpc('login_record', { p_ip_hash: ip, p_ok: ok });
+    await rpc('login_record', { p_ip_hash: ip, p_ok: ok }, { withToken: true });
     if (!ok) return json({ error: 'wrong_password' }, 401);
   } catch (e) {
     console.error(e);

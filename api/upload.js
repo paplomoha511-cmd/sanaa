@@ -1,5 +1,4 @@
-// Admin only: uploads one product photo to Supabase Storage and returns its public URL.
-import crypto from 'node:crypto';
+// Admin only: stores one product photo in the database and returns its URL.
 import { uploadPhoto } from '../lib/supabase.js';
 import { json, sameOrigin, isAdmin } from '../lib/auth.js';
 
@@ -22,9 +21,8 @@ export async function POST(req) {
   if (bytes.length === 0 || bytes.length > MAX_BYTES) return json({ error: 'حجم الصورة كبير بزاف (الحد 4MB)' }, 413);
   if (!kind.ok(bytes)) return json({ error: 'الملف ماشي صورة صالحة' }, 415);
 
-  const path = `p/${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${kind.ext}`;
   try {
-    return json({ url: await uploadPhoto(path, bytes, type) });
+    return json({ url: await uploadPhoto(bytes, type) });
   } catch (e) {
     console.error(e);
     return json({ error: 'فشل رفع الصورة' }, 502);

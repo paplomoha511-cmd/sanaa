@@ -1,9 +1,5 @@
--- SANAA database schema (already applied to the Supabase project "sanaa").
--- Every table has Row Level Security ON with NO policies, and the anon /
--- authenticated roles have no grants: the public Supabase keys can read or
--- change nothing. Only the server (Vercel functions, using the secret key)
--- can call the functions below.
-
+-- Migration 001 (applied). Superseded in part by 002_server_token.sql:
+-- write functions now require the server token and photos live in the DB.
 create table public.settings (
   id smallint primary key default 1 check (id = 1),
   data jsonb not null default '{}'::jsonb,
