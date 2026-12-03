@@ -207,8 +207,10 @@ function grab(){[].forEach.call($('adm').querySelectorAll('[data-k]'),function(e
 // ---- order
 function waOk(){var w=String(D.wa||'').replace(/\D/g,'');return w.length>=11&&!/^2130{5,}$/.test(w)}
 function igUser(){var m=String(D.igu||D.ig||'').match(/instagram\.com\/([A-Za-z0-9._]+)/);return D.igu&&!/\//.test(D.igu)?D.igu.replace('@',''):(m?m[1]:'')}
-function ordText(){var f=$('of'),v=function(k){return f.elements[k].value};
-return"طلب جديد من موقع صنعة\n"+[["الاسم",v('n')],["الهاتف","+213"+v('p')],["الولاية",v('w')],["البلدية",v('c')],["العنوان",v('a')||"—"],["المنتج",v('pr')],["الكمية",v('q')],["التوصيل",v('d')],["ملاحظات",v('m')]].map(function(x){return x[0]+": "+x[1]}).join("\n")}
+// Short, ready-to-send order message (empty lines are left out).
+function ordText(){var f=$('of'),v=function(k){return String(f.elements[k].value||'').trim()},q=+v('q')||1;
+var place=[v('w').replace(/^\d+\s*-\s*/,''),v('c'),v('a')].filter(Boolean).join('، ');
+return["السلام عليكم، حاب نطلب 👇","🪵 "+v('pr')+(q>1?" × "+q:""),"👤 "+v('n'),"📞 0"+v('p'),"📍 "+place,"🚚 "+v('d'),v('m')?"📝 "+v('m'):""].filter(Boolean).join("\n")}
 // Where the order button sends the customer: the Instagram APP on phones, the website on PC.
 // android: intent link opens the app's DM with the shop (falls back to the web if the app is missing)
 // ios:     instagram:// opens the shop's profile in the app (no public deep link opens the DM itself)
