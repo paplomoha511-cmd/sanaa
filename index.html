@@ -209,10 +209,23 @@ function waOk(){var w=String(D.wa||'').replace(/\D/g,'');return w.length>=11&&!/
 function igUser(){var m=String(D.igu||D.ig||'').match(/instagram\.com\/([A-Za-z0-9._]+)/);return D.igu&&!/\//.test(D.igu)?D.igu.replace('@',''):(m?m[1]:'')}
 function ordText(){var f=$('of'),v=function(k){return f.elements[k].value};
 return"طلب جديد من موقع صنعة\n"+[["الاسم",v('n')],["الهاتف","+213"+v('p')],["الولاية",v('w')],["البلدية",v('c')],["العنوان",v('a')||"—"],["المنتج",v('pr')],["الكمية",v('q')],["التوصيل",v('d')],["ملاحظات",v('m')]].map(function(x){return x[0]+": "+x[1]}).join("\n")}
-$('of').onsubmit=function(e){e.preventDefault();var t=ordText(),u=igUser();
+// Where the order button sends the customer: the Instagram APP on phones, the website on PC.
+// android: intent link opens the app's DM with the shop (falls back to the web if the app is missing)
+// ios:     instagram:// opens the shop's profile in the app (no public deep link opens the DM itself)
+// inapp:   already inside Instagram's own browser, which opens ig.me links natively
+function igTarget(u,ua){var web=u?'https://ig.me/m/'+u:(/^https:\/\//.test(D.ig)?D.ig:'https://www.instagram.com/');
+if(!u||!/Android|iPhone|iPad|iPod/i.test(ua))return{mode:'web',url:web};
+if(/Instagram/i.test(ua))return{mode:'inapp',url:web};
+if(/Android/i.test(ua))return{mode:'android',url:'intent://ig.me/m/'+u+'#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url='+encodeURIComponent(web)+';end'};
+return{mode:'ios',url:'instagram://user?username='+encodeURIComponent(u),fallback:web}}
+function openIG(g){if(g.mode=='web'){open(g.url,'_blank');return}
+if(g.fallback){var tm=setTimeout(function(){if(!document.hidden)location.href=g.fallback},1800);
+document.addEventListener('visibilitychange',function(){if(document.hidden)clearTimeout(tm)},{once:true})}
+location.href=g.url}
+$('of').onsubmit=function(e){e.preventDefault();var t=ordText(),g=igTarget(igUser(),navigator.userAgent||'');
 try{navigator.clipboard.writeText(t)}catch(x){}
-$('om').innerHTML='<p style="margin:8px 0;font-weight:600">تم نسخ الطلب. الصقه في المحادثة وأرسله (إذا ما اتنسخش، انسخه من هنا):</p><textarea readonly rows="8" onclick="this.select()">'+esc(t)+'</textarea>';
-open(u?'https://ig.me/m/'+u:(/^https:\/\//.test(D.ig)?D.ig:'https://www.instagram.com/'),'_blank')};
+$('om').innerHTML='<p style="margin:8px 0;font-weight:600">تم نسخ الطلب ✓ '+(g.mode=='ios'?'راح يتفتح انستغرام: اضغط «Message / مراسلة»، الصق الطلب وأرسله.':g.mode=='web'?'الصقه في المحادثة وأرسله.':'راح تتفتح المحادثة في انستغرام: الصق الطلب وأرسله.')+' (إذا ما اتنسخش، انسخه من هنا):</p><textarea readonly rows="8" onclick="this.select()">'+esc(t)+'</textarea>';
+openIG(g)};
 $('wb').onclick=function(){if(!$('of').reportValidity())return;open('https://wa.me/'+String(D.wa).replace(/\D/g,'')+'?text='+encodeURIComponent(ordText()),'_blank')};
 </script>
 <script>
