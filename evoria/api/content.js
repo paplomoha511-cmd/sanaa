@@ -1,5 +1,5 @@
 // Public: the site's texts and products, read by every visitor.
-import { rpc, configured } from '../lib/supabase.js';
+import { rpc, readConfigured as configured } from '../lib/supabase.js';
 import { json } from '../lib/auth.js';
 
 export async function GET() {

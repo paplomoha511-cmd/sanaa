@@ -1,5 +1,5 @@
 // Public: serves one product photo stored in the database.
-import { rpc, configured } from '../lib/supabase.js';
+import { rpc, readConfigured as configured } from '../lib/supabase.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 

@@ -5,6 +5,11 @@ const BASE = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const KEY = process.env.SUPABASE_PUBLISHABLE_KEY || '';
 const TOKEN = process.env.SERVER_TOKEN || '';
 
+// Lecture publique : URL + clé publique suffisent. Écriture : il faut aussi SERVER_TOKEN.
+export function readConfigured() {
+  return Boolean(BASE && KEY);
+}
+
 export function configured() {
   return Boolean(BASE && KEY && TOKEN.length >= 32);
 }
