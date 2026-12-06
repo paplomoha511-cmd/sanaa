@@ -1,12 +1,11 @@
 import { COLLECTIONS as STATIC_COLLECTIONS, CONTACT as STATIC_CONTACT, WILAYAS } from './products.js';
 import { bottleSVG } from './svg.js';
 import { createStage } from './scene.js';
+import { reduceMotion, themeTo, reveal, activeChapter, showCards, openDialog, closeDialog, swapText, initPage } from './motion.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const root = document.documentElement;
 
 /* ---------- Données : base Supabase via /api/content, sinon catalogue intégré ---------- */
 async function loadData() {
@@ -27,13 +26,6 @@ async function loadData() {
 const artFor = (p) => (p.photo
   ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" decoding="async">`
   : bottleSVG(p, p.col.format));
-
-function applyTheme(col) {
-  root.style.setProperty('--bg1', col.bg[0]);
-  root.style.setProperty('--bg2', col.bg[1]);
-  root.style.setProperty('--accent', col.accent);
-  root.dataset.dark = col.dark ? '1' : '0';
-}
 
 function render({ settings: S, collections }) {
   const COLLECTIONS = collections
@@ -96,7 +88,12 @@ function render({ settings: S, collections }) {
 
   const filter = (id) => {
     $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === id));
-    $$('.card').forEach((c) => { c.hidden = id !== 'all' && c.dataset.col !== id; });
+    const shown = [];
+    $$('.card').forEach((c) => {
+      c.hidden = id !== 'all' && c.dataset.col !== id;
+      if (!c.hidden) shown.push(c);
+    });
+    showCards(shown);
   };
   $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) filter(b.dataset.tab); });
   document.addEventListener('click', (e) => { const f = e.target.closest('[data-filter]'); if (f) filter(f.dataset.filter); });
@@ -115,15 +112,15 @@ function render({ settings: S, collections }) {
   const openOrder = (id) => {
     if (byId(id)) sel.value = id;
     preview();
-    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    openDialog(dlg);
     setTimeout(() => $('#f-name').focus(), 50);
   };
   document.addEventListener('click', (e) => {
     const o = e.target.closest('[data-order]');
     if (o) { e.preventDefault(); openOrder(o.dataset.order || ALL[0].id); }
   });
-  $('#order-close').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  $('#order-close').addEventListener('click', () => closeDialog(dlg));
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDialog(dlg); });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const d = new FormData(form);
@@ -140,14 +137,12 @@ function render({ settings: S, collections }) {
       d.get('note') ? `Note : ${d.get('note')}` : '',
     ].filter(Boolean).join('\n').replace('\nNom', '\n\nNom');
     window.open(waLink(msg), '_blank', 'noopener');
-    dlg.close();
+    closeDialog(dlg);
   });
 
-  /* ---- apparitions ---- */
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-  }, { threshold: 0.12 });
-  $$('.reveal, .card, .chapter').forEach((el) => io.observe(el));
+  /* ---- animations (Motion) ---- */
+  reveal($$('.reveal, .card, .chapter'));
+  initPage();
 
   return { COLLECTIONS, ALL, byId };
 }
@@ -170,9 +165,9 @@ async function start3D({ COLLECTIONS, ALL, byId }) {
 
   let activeCol = null;
   const show = (p) => {
-    applyTheme(p.col);
-    $('#now-name').textContent = p.name;
-    $('#now-col').textContent = p.col.name;
+    themeTo(p.col);
+    swapText($('#now-name'), p.name);
+    swapText($('#now-col'), p.col.name);
     $('#now-order').dataset.order = p.id;
     if (stage) stage.setProduct(p, p.col.format, p.col.accent);
     else showAnchor.innerHTML = bottleSVG(p, p.col.format);
@@ -184,7 +179,7 @@ async function start3D({ COLLECTIONS, ALL, byId }) {
       const col = COLLECTIONS.find((c) => c.id === en.target.dataset.col);
       if (col && col !== activeCol) {
         activeCol = col;
-        $$('.chapter').forEach((c) => c.classList.toggle('active', c === en.target));
+        activeChapter($$('.chapter'), en.target);
         show(col.products[0]);
       }
     });
@@ -207,7 +202,7 @@ async function start3D({ COLLECTIONS, ALL, byId }) {
     if (!b) return;
     const p = byId(b.dataset.pick || b.dataset.view);
     if (!p) return;
-    $$('.chapter').forEach((c) => c.classList.toggle('active', c.dataset.col === p.col.id));
+    activeChapter($$('.chapter'), $(`.chapter[data-col="${CSS.escape(p.col.id)}"]`));
     activeCol = p.col;
     if (b.dataset.view) {
       $(`.chapter[data-col="${CSS.escape(p.col.id)}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -216,9 +211,6 @@ async function start3D({ COLLECTIONS, ALL, byId }) {
   });
 }
 
-/* ---------- Menu mobile ---------- */
-$('#burger').addEventListener('click', () => document.body.classList.toggle('menu'));
-$$('.nav a').forEach((a) => a.addEventListener('click', () => document.body.classList.remove('menu')));
 $('#year').textContent = new Date().getFullYear();
 
 loadData().then((data) => start3D(render(data)));
