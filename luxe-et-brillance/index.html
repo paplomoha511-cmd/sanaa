@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luxe et Brillance · Bijoux & Accessoires</title>
+<meta name="description" content="Luxe et Brillance: بيجو وإكسسوارات، أساور وأطقم مخدومين بليد، شان دو مان وبوكسات هدايا. اطلبي مباشرة على إنستغرام.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7dfe8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="logo" href="#hero" aria-label="Luxe et Brillance">
+    <span class="mono">LB</span>
+    <span class="word">Luxe et Brillance</span>
+  </a>
+  <nav class="nav" aria-label="القائمة">
+    <a href="#vitrine">الفيترين</a>
+    <a href="#catalogue">الكاتالوغ</a>
+    <a href="#atouts">علاش حنا</a>
+    <a href="#commande">كيفاش تطلبي</a>
+  </nav>
+  <button id="cart-btn" class="cart-btn" type="button" aria-label="السلة">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7V6a5 5 0 0 1 10 0v1h2.2c.5 0 .9.4 1 .9l1 12a1 1 0 0 1-1 1.1H3.8a1 1 0 0 1-1-1.1l1-12c.1-.5.5-.9 1-.9H7Zm2 0h6V6a3 3 0 0 0-6 0v1Zm-2 2v2h2V9H7Zm8 0v2h2V9h-2Z"/></svg>
+    <b id="cart-count">0</b>
+  </button>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section id="hero" class="hero">
+    <div class="hero-text">
+      <p class="kicker reveal">Bijoux & Accessoires · fait avec amour</p>
+      <h1 class="reveal">بيجو يلمع <em>كيما نتي</em></h1>
+      <p class="lead reveal">أساور وأطقم مخدومين بليد، شان دو مان، خواتم وبوكسات هدايا مغلفين بالحب. اختاري القطعة لي عجباتك وطلبيها في دقيقة على إنستغرام.</p>
+      <div class="cta reveal">
+        <a class="btn" href="#catalogue">شوفي الكاتالوغ</a>
+        <a class="btn ghost" href="#vitrine">الفيترين 3D</a>
+      </div>
+      <ul class="badges reveal">
+        <li><b>✦</b><span>Fait main</span></li>
+        <li><b>🎀</b><span>Emballage cadeau</span></li>
+        <li><b>✎</b><span>Commandes personnalisées</span></li>
+      </ul>
+    </div>
+    <div class="hero-stage">
+      <div id="hero-anchor" class="anchor" aria-hidden="true"></div>
+      <p class="hint" aria-hidden="true">حركي بصبعك باش تدوري الأسورة</p>
+    </div>
+    <a class="scroll" href="#vitrine" aria-label="انزلي"><span></span></a>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div>
+    <span>Parures</span><i>✦</i><span>Chaînes de main</span><i>✦</i><span>Bracelets</span><i>✦</i><span>Bagues</span><i>✦</i><span>Beach Box</span><i>✦</i><span>Perles</span><i>✦</i><span>Louis</span><i>✦</i>
+    <span>Parures</span><i>✦</i><span>Chaînes de main</span><i>✦</i><span>Bracelets</span><i>✦</i><span>Bagues</span><i>✦</i><span>Beach Box</span><i>✦</i><span>Perles</span><i>✦</i><span>Louis</span><i>✦</i>
+  </div></div>
+
+  <!-- VITRINE 3D -->
+  <section id="vitrine" class="vitrine">
+    <header class="sec-head reveal">
+      <p class="kicker">La vitrine</p>
+      <h2>الفيترين تاعنا… تدور</h2>
+      <p class="lead">زلقي بصبعك ولا بالماوس، وكليكي على أي قطعة باش تشوفيها من قريب.</p>
+    </header>
+    <div class="carousel" id="carousel">
+      <div class="ring" id="ring"></div>
+      <div class="pedestal" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- CATALOGUE -->
+  <section id="catalogue" class="catalogue">
+    <header class="sec-head reveal">
+      <p class="kicker">Catalogue</p>
+      <h2>اختاري قطعتك</h2>
+      <p class="lead">زيدي في السلة واحد ولا بزاف، ومن بعد ابعثي الطلبية كاملة في ميساج واحد.</p>
+    </header>
+    <div id="tabs" class="tabs" role="tablist" aria-label="الأصناف"></div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <!-- ATOUTS -->
+  <section id="atouts" class="features">
+    <header class="sec-head reveal">
+      <p class="kicker">Pourquoi nous</p>
+      <h2>كل قطعة بلا خاصة بيك</h2>
+    </header>
+    <div class="feat-grid">
+      <article class="feat reveal"><span>✦</span><h3>مخدوم بليد</h3><p>الأساور والقلائد نخدموهم حبة بحبة، بالجوهر والكريستال والحجر.</p></article>
+      <article class="feat reveal"><span>✎</span><h3>Commande personnalisée</h3><p>حبيتي موديل ولا لون خاص؟ قوليلنا ونخدموه على حساب ذوقك.</p></article>
+      <article class="feat reveal"><span>🎀</span><h3>تغليف كادو</h3><p>كل طلبية تخرج في بوكس ولا بوكيه مغلف، جاهزة تهديها.</p></article>
+      <article class="feat reveal"><span>🚚</span><h3>Livraison</h3><p>نبعثو للدار ولا للمكتب. الأسعار والآجال نقولوهملك في الميساج.</p></article>
+    </div>
+  </section>
+
+  <!-- COMMENT COMMANDER -->
+  <section id="commande" class="steps">
+    <header class="sec-head reveal">
+      <p class="kicker">Commander</p>
+      <h2>كيفاش تطلبي؟ ساهلة</h2>
+    </header>
+    <ol class="step-list">
+      <li class="reveal"><b>1</b><h3>اختاري</h3><p>زيدي القطع لي عجبوك في السلة.</p></li>
+      <li class="reveal"><b>2</b><h3>عمري الفورم</h3><p>الاسم، النمرة، الولاية والعنوان.</p></li>
+      <li class="reveal"><b>3</b><h3>ابعثي على إنستغرام</h3><p>الطلبية تتكوبيا وحدها، ألصقيها في الميساج وابعثي. نردو عليك بالسعر والتوصيل.</p></li>
+    </ol>
+    <div class="order-band reveal">
+      <div>
+        <h3>عندك سؤال قبل ما تطلبي؟</h3>
+        <p>ابعثيلنا ميساج على إنستغرام <b dir="ltr">@luxe_et__brillance</b></p>
+      </div>
+      <a class="btn" data-ig href="https://ig.me/m/luxe_et__brillance" target="_blank" rel="noopener">ابعثي ميساج</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="logo"><span class="mono">LB</span><span class="word">Luxe et Brillance</span></p>
+  <p>Bijoux & Accessoires · <a data-ig href="https://www.instagram.com/luxe_et__brillance/" target="_blank" rel="noopener" dir="ltr">@luxe_et__brillance</a> · © <span id="year"></span></p>
+  <p class="concept">نموذج موقع مقترح على Luxe et Brillance، ماشي الموقع الرسمي تاعهم.</p>
+</footer>
+
+<!-- Fiche produit -->
+<dialog id="quick" class="quick" aria-labelledby="q-name">
+  <button class="x" type="button" data-close aria-label="سكّري">×</button>
+  <div class="q-stage" id="q-stage">
+    <div class="frame3d" id="q-frame"><img id="q-img" alt=""><span class="glare"></span></div>
+  </div>
+  <div class="q-info">
+    <p class="kicker" id="q-tag"></p>
+    <h2 id="q-name" dir="ltr"></h2>
+    <p id="q-desc"></p>
+    <p class="price" id="q-price"></p>
+    <div class="qty">
+      <button type="button" id="q-minus" aria-label="نقصي">−</button>
+      <output id="q-qty">1</output>
+      <button type="button" id="q-plus" aria-label="زيدي">+</button>
+    </div>
+    <div class="q-actions">
+      <button class="btn" type="button" id="q-add">زيدي للسلة</button>
+      <button class="btn ghost" type="button" id="q-buy">اطلبي دروك</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Panier + commande -->
+<dialog id="cart" class="cart" aria-labelledby="cart-title">
+  <form id="order-form" novalidate>
+    <header class="cart-head">
+      <h2 id="cart-title">السلة تاعك</h2>
+      <button class="x" type="button" data-close aria-label="سكّري">×</button>
+    </header>
+    <ul id="cart-items" class="cart-items"></ul>
+    <p id="cart-empty" class="muted">السلة فارغة. زيدي قطعة من الكاتالوغ ✨</p>
+    <fieldset id="order-fields" class="fields">
+      <legend>معلومات التوصيل</legend>
+      <label>الاسم واللقب<input name="name" autocomplete="name" required maxlength="60"></label>
+      <label>رقم الهاتف<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="0[5-7][0-9 ]{8,11}" placeholder="05 / 06 / 07 …" dir="ltr"></label>
+      <div class="row">
+        <label>الولاية<select id="f-wilaya" name="wilaya" required></select></label>
+        <label>البلدية<input name="commune" required maxlength="60"></label>
+      </div>
+      <label>التوصيل<select name="delivery"><option>للدار</option><option>للمكتب (stop desk)</option></select></label>
+      <label>ملاحظة (اختياري)<textarea name="note" rows="2" maxlength="300" placeholder="لون، مقاس، موديل خاص…"></textarea></label>
+      <p class="err" id="form-err" role="alert"></p>
+      <button class="btn ig full" type="submit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM17.3 5.6a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"/></svg>
+        ابعثي الطلبية على إنستغرام
+      </button>
+      <p class="muted small">الطلبية تتكوبيا وحدها. كي يتحل إنستغرام، ألصقيها في الميساج وابعثي.</p>
+    </fieldset>
+    <div id="sent" class="sent" hidden>
+      <p class="big">🎀</p>
+      <h3>الطلبية تكوبيات!</h3>
+      <p>ألصقيها في الميساج تاع <b dir="ltr">@luxe_et__brillance</b> وابعثي. إذا ما تحلش إنستغرام، كليكي هنا:</p>
+      <a id="sent-open" class="btn ig" target="_blank" rel="noopener">افتحي إنستغرام</a>
+      <button id="sent-copy" class="btn ghost" type="button">كوبي الطلبية مرة أخرى</button>
+      <pre id="sent-text" dir="rtl"></pre>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
