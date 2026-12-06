@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { animate, frame, cancelFrame } from 'motion';
 
 const TAU = Math.PI * 2;
 
@@ -284,8 +285,10 @@ export function createStage(canvas) {
   let anchors = [];
   let current = null;
   let pending = null;
-  let swapT = 1; // 0 → 1 : animation de changement
+  let swapT = 1; // 0 → 1 : animation de changement (Motion)
   let spinBoost = 0;
+  let swapAnim = null;
+  let spinAnim = null;
   const pointer = { x: 0, y: 0 };
   const accent = new THREE.Color('#d4ad5a');
   const tmp = new THREE.Vector3();
@@ -319,8 +322,10 @@ export function createStage(canvas) {
       return;
     }
     pending = { p, format };
-    swapT = 0;
-    spinBoost = 1;
+    // le flacon rétrécit en tournant, change à mi-course, puis revient
+    swapAnim?.stop(); spinAnim?.stop();
+    swapAnim = animate(0, 1, { duration: 0.45, ease: 'linear', onUpdate: (v) => { swapT = v; } });
+    spinAnim = animate(1, 0, { duration: 1.2, ease: [0.05, 0.7, 0.1, 1], onUpdate: (v) => { spinBoost = v; } });
   }
 
   function resize() {
@@ -369,13 +374,11 @@ export function createStage(canvas) {
     }
   }
 
-  let raf = 0;
-  let last = performance.now();
+  // boucle de rendu sur l'horloge de Motion
   let t = 0;
-  function tick(now = performance.now()) {
-    raf = requestAnimationFrame(tick);
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now; t += dt;
+  function tick({ delta }) {
+    const dt = Math.min(delta / 1000, 0.05);
+    t += dt;
     updateAnchor();
     visible += (target.vis - visible) * Math.min(1, dt * 6);
     if (visible < 0.02 && target.vis === 0) { // rien à dessiner : on vide le canvas une fois
@@ -384,18 +387,14 @@ export function createStage(canvas) {
     }
     cleared = false;
 
-    // changement de produit : rétrécit en tournant, change, revient
-    if (swapT < 1) {
-      swapT = Math.min(1, swapT + dt * 2.2);
-      if (pending && swapT >= 0.5) {
-        holder.remove(current); dispose(current);
-        current = build(pending.p, pending.format);
-        holder.add(current);
-        pending = null;
-      }
+    // changement de produit : on remplace le flacon à mi-course
+    if (pending && swapT >= 0.5) {
+      holder.remove(current); dispose(current);
+      current = build(pending.p, pending.format);
+      holder.add(current);
+      pending = null;
     }
     const pop = swapT < 1 ? Math.abs(Math.cos(swapT * Math.PI)) : 1;
-    spinBoost *= 0.94;
 
     hero.position.x += (target.x - hero.position.x) * Math.min(1, dt * 5);
     hero.position.y += (target.y + Math.sin(t * 1.2) * 0.08 - hero.position.y) * Math.min(1, dt * 5);
@@ -418,7 +417,7 @@ export function createStage(canvas) {
 
     renderer.render(scene, camera);
   }
-  tick();
+  frame.render(tick, true);
 
   return {
     setProduct,
@@ -426,6 +425,6 @@ export function createStage(canvas) {
       anchors = list;
       list.forEach((el) => el.addEventListener('pointerdown', startDrag));
     },
-    stop() { cancelAnimationFrame(raf); },
+    stop() { cancelFrame(tick); swapAnim?.stop(); spinAnim?.stop(); },
   };
 }
